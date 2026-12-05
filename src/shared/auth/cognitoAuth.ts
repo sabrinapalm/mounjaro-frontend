@@ -4,6 +4,8 @@ import {
   CognitoUserPool,
   type CognitoUserSession,
 } from 'amazon-cognito-identity-js';
+import { AuthSessionError } from './authErrors';
+import { getAuthSessionGeneration } from './authSession';
 
 const userPool = new CognitoUserPool({
   UserPoolId: import.meta.env.VITE_COGNITO_USER_POOL_ID,
@@ -11,6 +13,8 @@ const userPool = new CognitoUserPool({
 });
 
 const getCognitoUser = (email: string) => new CognitoUser({ Username: email, Pool: userPool });
+
+let authTokenRequest: { key: string; promise: Promise<string> } | undefined;
 
 export const cognitoAuth = {
   signIn: (email: string, password: string): Promise<void> =>
@@ -71,14 +75,25 @@ export const cognitoAuth = {
 
   getCurrentUser: () => userPool.getCurrentUser(),
 
-  getAuthToken: (): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const user = userPool.getCurrentUser();
-      if (!user) {
-        reject(new Error('No authenticated user'));
-        return;
-      }
+  getAuthToken: (sessionGeneration = getAuthSessionGeneration()): Promise<string> => {
+    const user = userPool.getCurrentUser();
+    if (!user) {
+      return Promise.reject(new AuthSessionError('No authenticated user'));
+    }
 
+    const key = `${sessionGeneration}:${user.getUsername()}`;
+    if (authTokenRequest?.key === key) {
+      return authTokenRequest.promise;
+    }
+
+    if (authTokenRequest) {
+      return authTokenRequest.promise.then(
+        () => cognitoAuth.getAuthToken(sessionGeneration),
+        () => cognitoAuth.getAuthToken(sessionGeneration)
+      );
+    }
+
+    const promise = new Promise<string>((resolve, reject) => {
       user.getSession((err: Error | null, session: CognitoUserSession | null) => {
         if (err) {
           reject(err);
@@ -86,17 +101,29 @@ export const cognitoAuth = {
         }
 
         if (!session?.isValid()) {
-          reject(new Error('Session is invalid'));
+          reject(new AuthSessionError('Session is invalid'));
           return;
         }
 
         const token = session.getIdToken().getJwtToken();
         if (!token) {
-          reject(new Error('Missing auth token'));
+          reject(new AuthSessionError('Missing auth token'));
           return;
         }
 
         resolve(token);
       });
-    }),
+    });
+
+    authTokenRequest = { key, promise };
+
+    const clearRequest = () => {
+      if (authTokenRequest?.promise === promise) {
+        authTokenRequest = undefined;
+      }
+    };
+    void promise.then(clearRequest, clearRequest);
+
+    return promise;
+  },
 };

@@ -1,6 +1,7 @@
 const authSessionStorageKey = 'TRACKSY_AUTH_SESSION';
 
 let authSessionGeneration = 0;
+const invalidationListeners = new Set<() => void>();
 
 const createAuthSessionId = () => crypto.randomUUID();
 
@@ -36,4 +37,26 @@ export const resumeAuthSession = () => {
 export const endAuthSession = () => {
   authSessionGeneration += 1;
   sessionStorage.removeItem(authSessionStorageKey);
+};
+
+export const subscribeToAuthSessionInvalidation = (listener: () => void) => {
+  invalidationListeners.add(listener);
+
+  return () => {
+    invalidationListeners.delete(listener);
+  };
+};
+
+export const invalidateAuthSession = (expectedGeneration: number) => {
+  if (expectedGeneration !== authSessionGeneration) {
+    return false;
+  }
+
+  endAuthSession();
+
+  for (const listener of invalidationListeners) {
+    listener();
+  }
+
+  return true;
 };

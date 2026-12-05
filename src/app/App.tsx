@@ -10,12 +10,15 @@ import {
   useProfile,
   useUpdateProfile,
 } from '../features/profile';
+import { isUnrecoverableAuthError } from '../shared/auth/authErrors';
 import {
   endAuthSession,
   getAuthSessionGeneration,
+  invalidateAuthSession,
   isCurrentAuthSession,
   resumeAuthSession,
   startAuthSession,
+  subscribeToAuthSessionInvalidation,
 } from '../shared/auth/authSession';
 import { cognitoAuth } from '../shared/auth/cognitoAuth';
 import { DashboardErrorNotice } from '../shared/components/DashboardErrorNotice';
@@ -34,12 +37,23 @@ export const App = () => {
 
   const [initialized, setInitialized] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
-  const authSessionGeneration = getAuthSessionGeneration();
+  const [activeAuthSessionGeneration, setActiveAuthSessionGeneration] = useState<number | null>(
+    null
+  );
 
   const { theme, toggleTheme } = useTheme();
 
   const profileQuery = useProfile(authenticated);
   const updateProfileMutation = useUpdateProfile();
+
+  useEffect(() => {
+    return subscribeToAuthSessionInvalidation(() => {
+      cognitoAuth.signOut();
+      setAuthenticated(false);
+      setActiveAuthSessionGeneration(null);
+      void clearQueryCache(queryClient);
+    });
+  }, [queryClient]);
 
   useEffect(() => {
     let isMounted = true;
@@ -52,16 +66,23 @@ export const App = () => {
           return;
         }
 
-        resumeAuthSession();
+        const sessionGeneration = resumeAuthSession();
+        setActiveAuthSessionGeneration(sessionGeneration);
         setAuthenticated(true);
-      } catch {
+      } catch (error) {
         if (!isMounted) {
           return;
         }
 
-        endAuthSession();
         setAuthenticated(false);
-        await clearQueryCache(queryClient);
+
+        if (isUnrecoverableAuthError(error)) {
+          if (!invalidateAuthSession(getAuthSessionGeneration())) {
+            endAuthSession();
+          }
+
+          await clearQueryCache(queryClient);
+        }
       } finally {
         if (isMounted) {
           setInitialized(true);
@@ -77,8 +98,9 @@ export const App = () => {
   }, [queryClient]);
 
   const handleLoginSuccess = async () => {
-    startAuthSession();
+    const sessionGeneration = startAuthSession();
     await clearQueryCache(queryClient);
+    setActiveAuthSessionGeneration(sessionGeneration);
     setAuthenticated(true);
 
     await queryClient.invalidateQueries({
@@ -90,6 +112,7 @@ export const App = () => {
     endAuthSession();
     cognitoAuth.signOut();
     setAuthenticated(false);
+    setActiveAuthSessionGeneration(null);
     void clearQueryCache(queryClient);
   };
 
@@ -98,7 +121,10 @@ export const App = () => {
   };
 
   const handleProfileUpdated = (updatedProfile: UserProfile) => {
-    if (!isCurrentAuthSession(authSessionGeneration)) {
+    if (
+      activeAuthSessionGeneration === null ||
+      !isCurrentAuthSession(activeAuthSessionGeneration)
+    ) {
       return;
     }
 
@@ -172,7 +198,9 @@ export const App = () => {
 
   return (
     <div className='app'>
-      {authenticated ? (
+      {authenticated &&
+      activeAuthSessionGeneration !== null &&
+      isCurrentAuthSession(activeAuthSessionGeneration) ? (
         renderAuthenticatedContent()
       ) : (
         <>
