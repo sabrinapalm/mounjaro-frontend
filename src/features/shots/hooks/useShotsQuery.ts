@@ -37,20 +37,35 @@ export const useCreateShot = () => {
   return useMutation({
     mutationFn: (shot: CreateShotInput) => shotsApi.createShot(shot),
 
-    onMutate: () => getAuthSessionGeneration(),
+    onMutate: () => ({ sessionGeneration: getAuthSessionGeneration() }),
 
-    onSuccess: async (createdShot, _variables, sessionGeneration) => {
-      if (!isCurrentAuthSession(sessionGeneration)) {
+    onSuccess: async (createdShot, _variables, context) => {
+      if (!context || !isCurrentAuthSession(context.sessionGeneration)) {
         return;
       }
 
-      queryClient.setQueryData<ShotEntry[]>(shotQueryKeys.shots, (currentShots = []) => {
-        return sortShotsNewestFirst([createdShot, ...currentShots]);
+      await queryClient.cancelQueries({
+        queryKey: shotQueryKeys.shots,
+        exact: true,
       });
 
-      await queryClient.invalidateQueries({
-        queryKey: shotQueryKeys.shots,
-      });
+      if (!isCurrentAuthSession(context.sessionGeneration)) {
+        return;
+      }
+
+      const currentShots = queryClient.getQueryData<ShotEntry[]>(shotQueryKeys.shots);
+      if (currentShots === undefined) {
+        await queryClient.invalidateQueries({
+          queryKey: shotQueryKeys.shots,
+          exact: true,
+        });
+        return;
+      }
+
+      queryClient.setQueryData<ShotEntry[]>(
+        shotQueryKeys.shots,
+        sortShotsNewestFirst([createdShot, ...currentShots])
+      );
     },
   });
 };
@@ -61,20 +76,35 @@ export const useDeleteShot = () => {
   return useMutation({
     mutationFn: ({ id, dateTime }: DeleteShotInput) => shotsApi.deleteShot(id, dateTime),
 
-    onMutate: () => getAuthSessionGeneration(),
+    onMutate: () => ({ sessionGeneration: getAuthSessionGeneration() }),
 
-    onSuccess: async (_response, deletedShot, sessionGeneration) => {
-      if (!isCurrentAuthSession(sessionGeneration)) {
+    onSuccess: async (_response, deletedShot, context) => {
+      if (!context || !isCurrentAuthSession(context.sessionGeneration)) {
         return;
       }
 
-      queryClient.setQueryData<ShotEntry[]>(shotQueryKeys.shots, (currentShots = []) => {
-        return currentShots.filter((shot) => shot.id !== deletedShot.id);
+      await queryClient.cancelQueries({
+        queryKey: shotQueryKeys.shots,
+        exact: true,
       });
 
-      await queryClient.invalidateQueries({
-        queryKey: shotQueryKeys.shots,
-      });
+      if (!isCurrentAuthSession(context.sessionGeneration)) {
+        return;
+      }
+
+      const currentShots = queryClient.getQueryData<ShotEntry[]>(shotQueryKeys.shots);
+      if (currentShots === undefined) {
+        await queryClient.invalidateQueries({
+          queryKey: shotQueryKeys.shots,
+          exact: true,
+        });
+        return;
+      }
+
+      queryClient.setQueryData<ShotEntry[]>(
+        shotQueryKeys.shots,
+        currentShots.filter((shot) => shot.id !== deletedShot.id)
+      );
     },
   });
 };

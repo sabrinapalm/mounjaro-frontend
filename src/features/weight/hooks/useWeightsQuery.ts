@@ -31,20 +31,35 @@ export const useCreateWeight = () => {
   return useMutation({
     mutationFn: (weight: CreateWeightInput) => weightsApi.createWeight(weight),
 
-    onMutate: () => getAuthSessionGeneration(),
+    onMutate: () => ({ sessionGeneration: getAuthSessionGeneration() }),
 
-    onSuccess: async (createdWeight, _variables, sessionGeneration) => {
-      if (!isCurrentAuthSession(sessionGeneration)) {
+    onSuccess: async (createdWeight, _variables, context) => {
+      if (!context || !isCurrentAuthSession(context.sessionGeneration)) {
         return;
       }
 
-      queryClient.setQueryData<WeightEntry[]>(weightQueryKeys.weights, (currentWeights = []) => {
-        return sortWeightsNewestFirst([createdWeight, ...currentWeights]);
+      await queryClient.cancelQueries({
+        queryKey: weightQueryKeys.weights,
+        exact: true,
       });
 
-      await queryClient.invalidateQueries({
-        queryKey: weightQueryKeys.weights,
-      });
+      if (!isCurrentAuthSession(context.sessionGeneration)) {
+        return;
+      }
+
+      const currentWeights = queryClient.getQueryData<WeightEntry[]>(weightQueryKeys.weights);
+      if (currentWeights === undefined) {
+        await queryClient.invalidateQueries({
+          queryKey: weightQueryKeys.weights,
+          exact: true,
+        });
+        return;
+      }
+
+      queryClient.setQueryData<WeightEntry[]>(
+        weightQueryKeys.weights,
+        sortWeightsNewestFirst([createdWeight, ...currentWeights])
+      );
     },
   });
 };
@@ -55,20 +70,35 @@ export const useDeleteWeight = () => {
   return useMutation({
     mutationFn: ({ id, dateTime }: DeleteWeightInput) => weightsApi.deleteWeight(id, dateTime),
 
-    onMutate: () => getAuthSessionGeneration(),
+    onMutate: () => ({ sessionGeneration: getAuthSessionGeneration() }),
 
-    onSuccess: async (_response, deletedWeight, sessionGeneration) => {
-      if (!isCurrentAuthSession(sessionGeneration)) {
+    onSuccess: async (_response, deletedWeight, context) => {
+      if (!context || !isCurrentAuthSession(context.sessionGeneration)) {
         return;
       }
 
-      queryClient.setQueryData<WeightEntry[]>(weightQueryKeys.weights, (currentWeights = []) => {
-        return currentWeights.filter((weight) => weight.id !== deletedWeight.id);
+      await queryClient.cancelQueries({
+        queryKey: weightQueryKeys.weights,
+        exact: true,
       });
 
-      await queryClient.invalidateQueries({
-        queryKey: weightQueryKeys.weights,
-      });
+      if (!isCurrentAuthSession(context.sessionGeneration)) {
+        return;
+      }
+
+      const currentWeights = queryClient.getQueryData<WeightEntry[]>(weightQueryKeys.weights);
+      if (currentWeights === undefined) {
+        await queryClient.invalidateQueries({
+          queryKey: weightQueryKeys.weights,
+          exact: true,
+        });
+        return;
+      }
+
+      queryClient.setQueryData<WeightEntry[]>(
+        weightQueryKeys.weights,
+        currentWeights.filter((weight) => weight.id !== deletedWeight.id)
+      );
     },
   });
 };
