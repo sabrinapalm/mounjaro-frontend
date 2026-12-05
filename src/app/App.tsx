@@ -10,6 +10,13 @@ import {
   useProfile,
   useUpdateProfile,
 } from '../features/profile';
+import {
+  endAuthSession,
+  getAuthSessionGeneration,
+  isCurrentAuthSession,
+  resumeAuthSession,
+  startAuthSession,
+} from '../shared/auth/authSession';
 import { cognitoAuth } from '../shared/auth/cognitoAuth';
 import { DashboardErrorNotice } from '../shared/components/DashboardErrorNotice';
 import { Header } from '../shared/components/Header';
@@ -19,6 +26,7 @@ import { messages } from '../shared/i18n/messages';
 import type { ProfileFormValues, UserProfile } from '../shared/types';
 import { getQueryErrorMessage } from '../shared/utils/queryErrorMessage';
 import { Dashboard } from './DashboardShell';
+import { clearQueryCache } from './providers/queryCacheLifecycle';
 
 export const App = () => {
   const queryClient = useQueryClient();
@@ -26,6 +34,7 @@ export const App = () => {
 
   const [initialized, setInitialized] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const authSessionGeneration = getAuthSessionGeneration();
 
   const { theme, toggleTheme } = useTheme();
 
@@ -43,15 +52,16 @@ export const App = () => {
           return;
         }
 
+        resumeAuthSession();
         setAuthenticated(true);
       } catch {
         if (!isMounted) {
           return;
         }
 
+        endAuthSession();
         setAuthenticated(false);
-        queryClient.clear();
-        sessionStorage.removeItem('TRACKSY_QUERY_CACHE');
+        await clearQueryCache(queryClient);
       } finally {
         if (isMounted) {
           setInitialized(true);
@@ -67,6 +77,8 @@ export const App = () => {
   }, [queryClient]);
 
   const handleLoginSuccess = async () => {
+    startAuthSession();
+    await clearQueryCache(queryClient);
     setAuthenticated(true);
 
     await queryClient.invalidateQueries({
@@ -75,12 +87,10 @@ export const App = () => {
   };
 
   const handleSignOut = () => {
+    endAuthSession();
     cognitoAuth.signOut();
-
     setAuthenticated(false);
-
-    queryClient.clear();
-    sessionStorage.removeItem('TRACKSY_QUERY_CACHE');
+    void clearQueryCache(queryClient);
   };
 
   const handleSaveProfile = async (values: ProfileFormValues) => {
@@ -88,6 +98,10 @@ export const App = () => {
   };
 
   const handleProfileUpdated = (updatedProfile: UserProfile) => {
+    if (!isCurrentAuthSession(authSessionGeneration)) {
+      return;
+    }
+
     queryClient.setQueryData(profileQueryKeys.profile, updatedProfile);
   };
 

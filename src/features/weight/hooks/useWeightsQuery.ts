@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getAuthSessionGeneration, isCurrentAuthSession } from '../../../shared/auth/authSession';
 import type { CreateWeightInput, WeightEntry } from '../../../shared/types';
 import { getTimestamp } from '../../../shared/utils/dateHelpers';
 import { weightsApi } from '../api/weightsApi';
@@ -30,7 +31,13 @@ export const useCreateWeight = () => {
   return useMutation({
     mutationFn: (weight: CreateWeightInput) => weightsApi.createWeight(weight),
 
-    onSuccess: async (createdWeight) => {
+    onMutate: () => getAuthSessionGeneration(),
+
+    onSuccess: async (createdWeight, _variables, sessionGeneration) => {
+      if (!isCurrentAuthSession(sessionGeneration)) {
+        return;
+      }
+
       queryClient.setQueryData<WeightEntry[]>(weightQueryKeys.weights, (currentWeights = []) => {
         return sortWeightsNewestFirst([createdWeight, ...currentWeights]);
       });
@@ -48,7 +55,13 @@ export const useDeleteWeight = () => {
   return useMutation({
     mutationFn: ({ id, dateTime }: DeleteWeightInput) => weightsApi.deleteWeight(id, dateTime),
 
-    onSuccess: async (_response, deletedWeight) => {
+    onMutate: () => getAuthSessionGeneration(),
+
+    onSuccess: async (_response, deletedWeight, sessionGeneration) => {
+      if (!isCurrentAuthSession(sessionGeneration)) {
+        return;
+      }
+
       queryClient.setQueryData<WeightEntry[]>(weightQueryKeys.weights, (currentWeights = []) => {
         return currentWeights.filter((weight) => weight.id !== deletedWeight.id);
       });

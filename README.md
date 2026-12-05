@@ -96,6 +96,7 @@ pnpm run dev
 ### Project Checks
 
 ```bash
+pnpm test
 pnpm run lint
 pnpm run check
 pnpm run build

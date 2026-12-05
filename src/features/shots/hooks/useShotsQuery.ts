@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getAuthSessionGeneration, isCurrentAuthSession } from '../../../shared/auth/authSession';
 import type { CreateShotInput, ShotEntry } from '../../../shared/types';
 import { getTimestamp } from '../../../shared/utils/dateHelpers';
 import { shotsApi } from '../api/shotsApi';
@@ -36,7 +37,13 @@ export const useCreateShot = () => {
   return useMutation({
     mutationFn: (shot: CreateShotInput) => shotsApi.createShot(shot),
 
-    onSuccess: async (createdShot) => {
+    onMutate: () => getAuthSessionGeneration(),
+
+    onSuccess: async (createdShot, _variables, sessionGeneration) => {
+      if (!isCurrentAuthSession(sessionGeneration)) {
+        return;
+      }
+
       queryClient.setQueryData<ShotEntry[]>(shotQueryKeys.shots, (currentShots = []) => {
         return sortShotsNewestFirst([createdShot, ...currentShots]);
       });
@@ -54,7 +61,13 @@ export const useDeleteShot = () => {
   return useMutation({
     mutationFn: ({ id, dateTime }: DeleteShotInput) => shotsApi.deleteShot(id, dateTime),
 
-    onSuccess: async (_response, deletedShot) => {
+    onMutate: () => getAuthSessionGeneration(),
+
+    onSuccess: async (_response, deletedShot, sessionGeneration) => {
+      if (!isCurrentAuthSession(sessionGeneration)) {
+        return;
+      }
+
       queryClient.setQueryData<ShotEntry[]>(shotQueryKeys.shots, (currentShots = []) => {
         return currentShots.filter((shot) => shot.id !== deletedShot.id);
       });

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getAuthSessionGeneration, isCurrentAuthSession } from '../../../shared/auth/authSession';
 import type { ProfileFormValues, UserProfile } from '../../../shared/types';
 import { profileApi } from '../api/profileApi';
 import { profileQueryKeys } from '../queryKeys';
@@ -17,7 +18,13 @@ export const useUpdateProfile = () => {
   return useMutation({
     mutationFn: (values: ProfileFormValues) => profileApi.updateProfile(values),
 
-    onSuccess: (savedProfile: UserProfile) => {
+    onMutate: () => getAuthSessionGeneration(),
+
+    onSuccess: (savedProfile: UserProfile, _variables, sessionGeneration) => {
+      if (!isCurrentAuthSession(sessionGeneration)) {
+        return;
+      }
+
       queryClient.setQueryData(profileQueryKeys.profile, savedProfile);
     },
   });
@@ -29,7 +36,13 @@ export const useUpdateGoalWeight = () => {
   return useMutation({
     mutationFn: (goalWeight: number) => profileApi.updateGoalWeight(goalWeight),
 
-    onSuccess: (savedProfile: UserProfile) => {
+    onMutate: () => getAuthSessionGeneration(),
+
+    onSuccess: (savedProfile: UserProfile, _variables, sessionGeneration) => {
+      if (!isCurrentAuthSession(sessionGeneration)) {
+        return;
+      }
+
       queryClient.setQueryData(profileQueryKeys.profile, savedProfile);
     },
   });
