@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import './App.css';
 import { useIntl } from 'react-intl';
-import { AuthLayout, ConfirmSignUpForm, LoginForm, SignUpForm } from '../features/auth';
+import { AuthLayout, LoginForm } from '../features/auth';
 import {
   ProfileForm,
   ProfileProvider,
@@ -20,16 +20,12 @@ import type { ProfileFormValues, UserProfile } from '../shared/types';
 import { getQueryErrorMessage } from '../shared/utils/queryErrorMessage';
 import { Dashboard } from './DashboardShell';
 
-type AuthView = 'login' | 'signup' | 'confirm';
-
 export const App = () => {
   const queryClient = useQueryClient();
   const { formatMessage } = useIntl();
 
   const [initialized, setInitialized] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
-  const [authView, setAuthView] = useState<AuthView>('login');
-  const [pendingEmail, setPendingEmail] = useState('');
 
   const { theme, toggleTheme } = useTheme();
 
@@ -72,7 +68,6 @@ export const App = () => {
 
   const handleLoginSuccess = async () => {
     setAuthenticated(true);
-    setAuthView('login');
 
     await queryClient.invalidateQueries({
       queryKey: profileQueryKeys.profile,
@@ -83,16 +78,9 @@ export const App = () => {
     cognitoAuth.signOut();
 
     setAuthenticated(false);
-    setAuthView('login');
-    setPendingEmail('');
 
     queryClient.clear();
     sessionStorage.removeItem('TRACKSY_QUERY_CACHE');
-  };
-
-  const handleSignedUp = (email: string) => {
-    setPendingEmail(email);
-    setAuthView('confirm');
   };
 
   const handleSaveProfile = async (values: ProfileFormValues) => {
@@ -157,33 +145,9 @@ export const App = () => {
   };
 
   const renderUnauthenticatedContent = () => {
-    if (authView === 'signup') {
-      return (
-        <AuthLayout>
-          <SignUpForm onSignedUp={handleSignedUp} onSwitchToLogin={() => setAuthView('login')} />
-        </AuthLayout>
-      );
-    }
-
-    if (authView === 'confirm') {
-      return (
-        <AuthLayout>
-          <ConfirmSignUpForm
-            email={pendingEmail}
-            onConfirmed={() => setAuthView('login')}
-            onSwitchToLogin={() => setAuthView('login')}
-          />
-        </AuthLayout>
-      );
-    }
-
     return (
       <AuthLayout>
-        <LoginForm
-          onLogin={handleLoginSuccess}
-          onSwitchToConfirm={() => setAuthView('confirm')}
-          onSwitchToSignUp={() => setAuthView('signup')}
-        />
+        <LoginForm onLogin={handleLoginSuccess} />
       </AuthLayout>
     );
   };

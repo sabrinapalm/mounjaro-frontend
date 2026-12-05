@@ -10,11 +10,9 @@ import { Button } from '../../../../shared/components/Button';
 
 interface LoginFormProps {
   onLogin: () => Promise<void> | void;
-  onSwitchToSignUp: () => void;
-  onSwitchToConfirm: () => void;
 }
 
-export const LoginForm = ({ onLogin, onSwitchToSignUp, onSwitchToConfirm }: LoginFormProps) => {
+export const LoginForm = ({ onLogin }: LoginFormProps) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -125,15 +123,6 @@ export const LoginForm = ({ onLogin, onSwitchToSignUp, onSwitchToConfirm }: Logi
             {loading ? 'Signing in…' : 'Sign In'}
           </Button>
         </form>
-
-        <footer className='login-card__actions'>
-          <Button onClick={onSwitchToSignUp} disabled={loading} variant='text' color='muted'>
-            Create account
-          </Button>
-          <Button onClick={onSwitchToConfirm} disabled={loading} variant='text' color='muted'>
-            Confirm account
-          </Button>
-        </footer>
       </section>
     </Card>
   );

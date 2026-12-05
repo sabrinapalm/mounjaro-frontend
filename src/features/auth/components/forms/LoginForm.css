@@ -93,29 +93,6 @@
   @apply text-destructive text-[0.9rem] font-bold;
 }
 
-.login-card__actions {
-  @apply grid justify-items-center gap-[12px];
-}
-
-.login-card__link-button {
-  @apply inline-flex items-center justify-center gap-[8px];
-  border: 0;
-  background: transparent;
-  @apply text-muted-foreground text-[0.95rem] font-bold;
-  transition:
-    color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.login-card__link-button:hover:not(:disabled) {
-  color: var(--color-accent);
-  transform: translateY(-1px);
-}
-
-.login-card__link-button:disabled {
-  @apply cursor-not-allowed opacity-[0.65];
-}
-
 @media (max-width: 640px) {
   .login-card {
     padding: 30px 20px 24px;
@@ -131,8 +108,4 @@
   .login-card__title {
     @apply text-[1.4rem];
   }
-}
-
-.login-card__actions {
-  @apply flex items-center justify-center gap-[14px];
 }

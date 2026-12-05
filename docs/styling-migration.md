@@ -47,9 +47,11 @@ throwing API/auth boundaries, blocked external browser requests, and never loade
 configuration or account data. It fixed time at 1 November 2026, 09:00 Europe/Stockholm, loaded
 local Nunito Sans fonts, and used reduced motion for deterministic captures.
 
-The screenshot matrix contains 52 cases: desktop (1440 × 1200) and mobile (390 × 844), dark and
-light themes, and 13 UI states: Dashboard, Add Weight, Edit Goal, Shots, Add Shot, Weight,
+The original screenshot matrix contained 52 cases: desktop (1440 × 1200) and mobile (390 × 844),
+dark and light themes, and 13 UI states: Dashboard, Add Weight, Edit Goal, Shots, Add Shot, Weight,
 Milestones, Profile, sign-in, sign-up, confirm account, profile setup, and delete confirmation.
+Sign-up and confirm-account are retained only as legacy implementation and are no longer active UI
+states.
 Ordinary pages use full-height captures at the same responsive width; dialogs retain the exact
 viewport dimensions. Comparisons decode PNG pixels when file bytes differ; layout dimension
 changes fail the comparison. Each phase is compared with the original baseline.

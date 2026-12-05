@@ -1,11 +1,11 @@
 import { type FormEvent, useState } from 'react';
 import { FiArrowLeft, FiMail, FiUserPlus } from 'react-icons/fi';
 import { RiLockPasswordLine } from 'react-icons/ri';
+import { cognitoRegistration } from '../../../../shared/auth/cognitoRegistration';
 import { Card } from '../../../../shared/components/ui/card';
 import { Input } from '../../../../shared/components/ui/input';
 import { Label } from '../../../../shared/components/ui/label';
 import './SignUpForm.css';
-import { cognitoAuth } from '../../../../shared/auth/cognitoAuth';
 import { Button } from '../../../../shared/components/Button';
 
 interface SignUpFormProps {
@@ -38,7 +38,7 @@ export const SignUpForm = ({ onSignedUp, onSwitchToLogin }: SignUpFormProps) => 
     setLoading(true);
 
     try {
-      await cognitoAuth.signUp(trimmedEmail, password);
+      await cognitoRegistration.signUp(trimmedEmail, password);
       await onSignedUp(trimmedEmail);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign up');

@@ -1,7 +1,6 @@
 import {
   AuthenticationDetails,
   CognitoUser,
-  CognitoUserAttribute,
   CognitoUserPool,
   type CognitoUserSession,
 } from 'amazon-cognito-identity-js';
@@ -14,32 +13,6 @@ const userPool = new CognitoUserPool({
 const getCognitoUser = (email: string) => new CognitoUser({ Username: email, Pool: userPool });
 
 export const cognitoAuth = {
-  signUp: (email: string, password: string): Promise<void> =>
-    new Promise((resolve, reject) => {
-      const attributeList = [new CognitoUserAttribute({ Name: 'email', Value: email })];
-
-      userPool.signUp(email, password, attributeList, [], (err) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-
-        resolve();
-      });
-    }),
-
-  confirmSignUp: (email: string, code: string): Promise<void> =>
-    new Promise((resolve, reject) => {
-      const user = getCognitoUser(email);
-      user.confirmRegistration(code, true, (err) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve();
-      });
-    }),
-
   signIn: (email: string, password: string): Promise<void> =>
     new Promise((resolve, reject) => {
       const authDetails = new AuthenticationDetails({
