@@ -20,6 +20,7 @@ export const AchievementDetails = ({ milestone, onClose }: AchievementDetailsPro
     const dialog = dialogRef.current;
     const originalOverflow = document.body.style.overflow;
     dialog?.showModal();
+    dialog?.focus();
     document.body.style.overflow = 'hidden';
     return () => {
       dialog?.close();
@@ -35,6 +36,7 @@ export const AchievementDetails = ({ milestone, onClose }: AchievementDetailsPro
     <dialog
       ref={dialogRef}
       className='achievement-details'
+      tabIndex={-1}
       aria-labelledby='achievement-details-title'
       aria-describedby='achievement-details-condition'
       onKeyDown={(event) => {

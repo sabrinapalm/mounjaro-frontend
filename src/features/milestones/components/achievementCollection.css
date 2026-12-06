@@ -240,8 +240,7 @@
 
 .achievement-badge__button:focus-visible,
 .achievement-card__button:focus-visible,
-.achievement-featured__action:focus-visible,
-.achievement-details__close:focus-visible {
+.achievement-featured__action:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 3px;
 }
@@ -263,6 +262,12 @@
 .achievement-details::backdrop {
   background: rgba(0, 0, 0, 0.48);
   backdrop-filter: blur(6px);
+}
+
+.achievement-details__close:focus-visible {
+  outline: none;
+  background: var(--color-surface-soft);
+  color: var(--color-foreground);
 }
 
 .achievement-emblem--detail {
