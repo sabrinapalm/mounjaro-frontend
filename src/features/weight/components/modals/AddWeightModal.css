@@ -1,8 +1,8 @@
 @reference "../../../../shared/styles/tailwind.css";
 
 .add-weight-modal-backdrop {
-  @apply fixed inset-0 z-[1000] grid place-items-center p-[24px] overflow-hidden;
-  background: rgba(5, 8, 19, 0.76);
+  @apply fixed inset-0 z-[1300] grid place-items-center p-[24px] overflow-hidden;
+  background: var(--color-modal-backdrop);
   backdrop-filter: blur(14px);
 }
 

@@ -1,7 +1,7 @@
 @reference "../styles/tailwind.css";
 
 .header {
-  background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface-soft) 100%);
+  background: var(--color-bg);
   border-bottom: 1px solid var(--color-border);
   @apply sticky;
   padding-top: env(safe-area-inset-top);

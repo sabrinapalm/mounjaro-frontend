@@ -34,6 +34,7 @@
 
   --color-danger: #b34e47;
   --color-danger-hover: #973d38;
+  --color-modal-backdrop: rgba(5, 8, 19, 0.76);
 
   --shadow-soft: 0 8px 26px rgba(28, 48, 37, 0.06);
   --shadow-card: 0 10px 32px rgba(28, 48, 37, 0.07);

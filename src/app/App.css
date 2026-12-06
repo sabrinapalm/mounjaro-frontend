@@ -21,15 +21,6 @@
   @apply text-muted-foreground;
 }
 
-.dashboard-error {
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--color-danger) 36%, transparent);
-  @apply rounded-[var(--radius-sm)];
-  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
-  @apply text-destructive text-[0.9rem] font-bold;
-}
-
 .profile-summary {
   @apply flex items-center justify-between gap-[16px];
   width: min(100%, 960px);

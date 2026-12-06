@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { FiArrowRight, FiTarget, FiTrendingUp, FiUser } from 'react-icons/fi';
+import { Button } from '../../../../shared/components/Button';
 import { Card } from '../../../../shared/components/ui/card';
 import { Input } from '../../../../shared/components/ui/input';
 import { Label } from '../../../../shared/components/ui/label';
@@ -254,20 +255,18 @@ export const ProfileForm = ({
             {error ? <p className='profile-form__error'>{error}</p> : null}
 
             <footer className='profile-form__actions'>
-              <button
-                className='profile-form__button profile-form__button--accent'
+              <Button
                 type='submit'
+                variant='solid'
+                color='secondary'
+                size='lg'
+                fullWidth
                 disabled={isSubmitting}
+                icon={isSubmitting ? undefined : <FiArrowRight size={20} />}
+                iconPosition='end'
               >
-                {isSubmitting ? (
-                  'Saving...'
-                ) : (
-                  <>
-                    {submitLabel}
-                    <FiArrowRight size={20} />
-                  </>
-                )}
-              </button>
+                {isSubmitting ? 'Saving...' : submitLabel}
+              </Button>
             </footer>
           </form>
         </div>

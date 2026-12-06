@@ -1,8 +1,8 @@
 @reference "../../../../shared/styles/tailwind.css";
 
 .add-shot-modal-backdrop {
-  @apply fixed inset-0 z-[1000] grid place-items-center p-[24px];
-  background: rgba(5, 8, 19, 0.76);
+  @apply fixed inset-0 z-[1300] grid place-items-center p-[24px];
+  background: var(--color-modal-backdrop);
   backdrop-filter: blur(14px);
 }
 

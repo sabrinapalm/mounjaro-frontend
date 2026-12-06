@@ -131,50 +131,15 @@
 
 .profile-form__error {
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--color-danger) 36%, transparent);
+  border: 1px solid var(--message-error-border);
   @apply rounded-[var(--radius-sm)];
-  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
-  @apply text-destructive text-[0.9rem] font-bold;
+  background: var(--message-error-bg);
+  color: var(--message-error-color);
+  @apply text-[0.9rem] font-bold;
 }
 
 .profile-form__actions {
   @apply grid grid-cols-[1fr] gap-[14px] mt-[4px];
-}
-
-.profile-form__button {
-  @apply inline-flex items-center justify-center gap-[10px] min-h-[58px] w-full rounded-[18px] text-[1rem] font-bold cursor-pointer;
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease,
-    border-color 0.2s ease,
-    background 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.profile-form__button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.profile-form__button:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.profile-form__button:disabled {
-  @apply cursor-not-allowed opacity-[0.65];
-  transform: none;
-  box-shadow: none;
-}
-
-.profile-form__button--accent {
-  border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
-  background: linear-gradient(135deg, var(--color-accent-dark), var(--color-accent));
-  color: #ffffff;
-  box-shadow: var(--button-shadow-accent);
-}
-
-.profile-form__button--accent:hover:not(:disabled) {
-  box-shadow: 0 16px 32px color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
 
 @media (max-width: 640px) {

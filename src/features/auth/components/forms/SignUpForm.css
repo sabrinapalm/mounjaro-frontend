@@ -87,10 +87,11 @@
 
 .signup-form__error {
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--color-danger) 36%, transparent);
+  border: 1px solid var(--message-error-border);
   @apply rounded-[var(--radius-sm)];
-  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
-  @apply text-destructive text-[0.9rem] font-bold;
+  background: var(--message-error-bg);
+  color: var(--message-error-color);
+  @apply text-[0.9rem] font-bold;
 }
 
 .signup-card__actions {
