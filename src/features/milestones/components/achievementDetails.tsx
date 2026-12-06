@@ -1,3 +1,4 @@
+import '../../../shared/components/modals/entryDialog.css';
 import { useEffect, useRef } from 'react';
 import { LuX } from 'react-icons/lu';
 import type { Milestone } from '../milestoneTypes';
@@ -51,7 +52,7 @@ export const AchievementDetails = ({ milestone, onClose }: AchievementDetailsPro
       <button
         ref={closeButtonRef}
         type='button'
-        className='achievement-details__close'
+        className='entry-dialog__close achievement-details__close'
         onClick={close}
         aria-label='Close achievement details'
       >

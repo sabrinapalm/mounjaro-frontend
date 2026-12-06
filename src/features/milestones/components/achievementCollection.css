@@ -265,12 +265,6 @@
   backdrop-filter: blur(6px);
 }
 
-.achievement-details__close {
-  @apply absolute top-[10px] right-[10px] grid place-items-center w-[44px] h-[44px] rounded-full text-muted-foreground;
-  border: 0;
-  background: transparent;
-}
-
 .achievement-emblem--detail {
   @apply w-[80px] h-[80px] mt-[12px] mb-[24px];
   background: var(--color-primary-soft);
