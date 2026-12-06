@@ -21,7 +21,7 @@ export const InjectionSiteStatistics = ({ shots }: InjectionSiteStatisticsProps)
         <header className='injection-site-distribution__header'>
           <div>
             <h2 id='injection-site-distribution-title'>Injection sites</h2>
-            <p>Distribution of your logged injections.</p>
+            <p>Distribution of your logged injections</p>
           </div>
           <LuMapPin size={20} aria-hidden='true' />
         </header>

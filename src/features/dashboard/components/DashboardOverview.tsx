@@ -63,7 +63,7 @@ export const DashboardOverview = ({
       <PageHeader
         eyebrow='YOUR PROGRESS, IN ONE PLACE'
         title={`${getGreeting()}, ${profile.displayName || 'there'}`}
-        description='A clear view of your weight and treatment, all in one place.'
+        description='A clear view of your weight and treatment, all in one place'
         actionMeta={`Today · ${summary.todayLabel}`}
         action={
           <PageActionButton

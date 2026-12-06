@@ -82,7 +82,7 @@ export const AchievementDetails = ({ milestone, onClose }: AchievementDetailsPro
         </div>
       )}
       {milestone.id.startsWith('goal-') && (
-        <p className='achievement-details__note'>Based on your current goal weight.</p>
+        <p className='achievement-details__note'>Based on your current goal weight</p>
       )}
     </dialog>
   );

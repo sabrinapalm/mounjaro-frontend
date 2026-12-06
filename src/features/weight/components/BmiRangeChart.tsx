@@ -212,7 +212,7 @@ export const BmiRangeChart = ({ weights }: BmiRangeChartProps) => {
             </h2>
 
             <p className='bmi-range-card__description'>
-              Based on your latest measurement and height.
+              Based on your latest measurement and height
             </p>
           </div>
 

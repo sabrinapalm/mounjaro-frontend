@@ -106,7 +106,7 @@ export const AchievementCollection = ({
         <header className='achievement-category__header'>
           <div>
             <h2 id='weight-achievements-title'>Weight milestones</h2>
-            <p>Small steps. Meaningful milestones.</p>
+            <p>Small steps, meaningful milestones</p>
           </div>
           <span className='achievement-category__count'>{completedCount} unlocked</span>
         </header>
@@ -145,7 +145,7 @@ export const AchievementCollection = ({
         <header className='achievement-category__header'>
           <div>
             <h2 id='journey-achievements-title'>Journey achievements</h2>
-            <p>The first steps and habits that keep you moving.</p>
+            <p>The first steps and habits that keep you moving</p>
           </div>
         </header>
         <ul className='achievement-cards'>

@@ -156,7 +156,7 @@ export const ProfileSettingsPage = ({ profile, onProfileUpdated }: ProfileSettin
 
               <div>
                 <h2>Personal details</h2>
-                <p>Used to personalize your dashboard.</p>
+                <p>Used to personalize your dashboard</p>
               </div>
             </header>
 

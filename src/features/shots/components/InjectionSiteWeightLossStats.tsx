@@ -20,7 +20,7 @@ export const InjectionSiteWeightLossStats = ({
           <span>
             <span className='injection-site-weight-change__title'>Weight change by site</span>
             <span className='injection-site-weight-change__subtitle'>
-              Recorded changes per completed period.
+              Recorded changes per completed period
             </span>
           </span>
           <LuChevronDown size={16} aria-hidden='true' />
