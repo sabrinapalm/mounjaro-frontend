@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { LuGoal } from 'react-icons/lu';
 import { Input } from '../../../../shared/components/ui/input';
 import { Label } from '../../../../shared/components/ui/label';
@@ -6,6 +6,7 @@ import { useUnitSettings } from '../../../../shared/hooks/useUnitSettings';
 import { useProfileContext } from '../../../profile';
 import './EditGoalWeightModal.css';
 import { Button } from '../../../../shared/components/Button';
+import { EntryDialog } from '../../../../shared/components/modals/EntryDialog';
 
 interface EditGoalWeightModalProps {
   open: boolean;
@@ -36,25 +37,6 @@ const EditGoalWeightModalContent = ({
 
   const [goalWeight, setGoalWeight] = useState(() => displayWeightFromKg(currentGoalWeight));
   const [localError, setLocalError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSubmitting) {
-        setLocalError(null);
-        onClose();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isSubmitting, onClose]);
 
   const handleClose = () => {
     if (isSubmitting) {
@@ -99,91 +81,66 @@ const EditGoalWeightModalContent = ({
   };
 
   return (
-    <div className='edit-goal-modal-layer'>
-      <button
-        type='button'
-        className='edit-goal-modal-backdrop'
-        aria-label='Close edit goal modal'
-        onClick={handleClose}
-        disabled={isSubmitting}
-      />
+    <EntryDialog
+      open
+      title='Edit goal weight'
+      description='Update your target weight and Tracksy will recalculate your progress'
+      icon={<LuGoal size={32} />}
+      closeLabel='Close edit goal modal'
+      isSubmitting={isSubmitting}
+      backdropClassName='edit-goal-modal-layer'
+      dialogClassName='edit-goal-modal'
+      headerClassName='edit-goal-modal__header'
+      iconClassName='edit-goal-modal__icon'
+      titleClassName='edit-goal-modal__title'
+      descriptionClassName='edit-goal-modal__description'
+      onClose={handleClose}
+    >
+      <form className='edit-goal-modal__form' onSubmit={handleSubmit}>
+        <Label className='edit-goal-modal__field' htmlFor='goal-weight'>
+          <span className='edit-goal-modal__label'>Goal weight</span>
 
-      <section
-        className='edit-goal-modal'
-        role='dialog'
-        aria-modal='true'
-        aria-labelledby='edit-goal-modal-title'
-      >
-        <button
-          type='button'
-          className='edit-goal-modal__close'
-          aria-label='Close edit goal modal'
-          onClick={handleClose}
-          disabled={isSubmitting}
-        >
-          ×
-        </button>
+          <div className='edit-goal-modal__input-with-unit'>
+            <Input
+              id='goal-weight'
+              className='edit-goal-modal__input edit-goal-modal__input--with-unit'
+              type='number'
+              min='1'
+              step='0.1'
+              value={goalWeight}
+              onChange={(event) => {
+                setGoalWeight(event.target.value);
+                setLocalError(null);
+              }}
+              placeholder={unitSystem === 'metric' ? '65' : '143'}
+              disabled={isSubmitting}
+              required
+            />
 
-        <header className='edit-goal-modal__header'>
-          <div className='edit-goal-modal__icon' aria-hidden='true'>
-            <LuGoal size={32} />
+            <span className='edit-goal-modal__unit'>{weightUnit}</span>
           </div>
+        </Label>
 
-          <h2 id='edit-goal-modal-title' className='edit-goal-modal__title'>
-            Edit goal weight
-          </h2>
+        {(localError || error) && <p className='edit-goal-modal__error'>{localError || error}</p>}
 
-          <p className='edit-goal-modal__description'>
-            Update your target weight and Tracksy will recalculate your progress.
-          </p>
-        </header>
-
-        <form className='edit-goal-modal__form' onSubmit={handleSubmit}>
-          <Label className='edit-goal-modal__field' htmlFor='goal-weight'>
-            <span className='edit-goal-modal__label'>Goal weight</span>
-
-            <div className='edit-goal-modal__input-with-unit'>
-              <Input
-                id='goal-weight'
-                className='edit-goal-modal__input edit-goal-modal__input--with-unit'
-                type='number'
-                min='1'
-                step='0.1'
-                value={goalWeight}
-                onChange={(event) => {
-                  setGoalWeight(event.target.value);
-                  setLocalError(null);
-                }}
-                placeholder={unitSystem === 'metric' ? '65' : '143'}
-                disabled={isSubmitting}
-                required
-              />
-
-              <span className='edit-goal-modal__unit'>{weightUnit}</span>
-            </div>
-          </Label>
-
-          {(localError || error) && <p className='edit-goal-modal__error'>{localError || error}</p>}
-
-          <footer className='edit-goal-modal__footer'>
-            <Button
-              variant='solid'
-              color='secondary'
-              size='lg'
-              fullWidth
-              isLoading={isSubmitting}
-              icon={<LuGoal size={20} />}
-              type='submit'
-            >
-              {isSubmitting ? 'Saving...' : 'Save Goal'}
-            </Button>
-            <Button variant='text' color='muted' onClick={handleClose} disabled={isSubmitting}>
-              Cancel
-            </Button>
-          </footer>
-        </form>
-      </section>
-    </div>
+        <footer className='edit-goal-modal__footer'>
+          <Button
+            variant='solid'
+            color='primary'
+            size='lg'
+            fullWidth
+            isLoading={isSubmitting}
+            icon={<LuGoal size={20} />}
+            type='submit'
+          >
+            {isSubmitting ? 'Saving...' : 'Save Goal'}
+          </Button>
+          <Button variant='text' color='muted' onClick={handleClose} disabled={isSubmitting}>
+            Cancel
+          </Button>
+        </footer>
+      </form>
+    </EntryDialog>
   );
 };
 

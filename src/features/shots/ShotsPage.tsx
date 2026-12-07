@@ -24,7 +24,7 @@ export const ShotsPage = ({ shots, weights, onShotAdded, onDeleteShot }: ShotsPa
     <section className='dashboard-page shots-page'>
       <PageHeader
         title='Your injections'
-        description='Track your treatment and injection history.'
+        description='Track your treatment and injection history'
         actionMeta={`Today · ${formatDateLabel(getTodayStartOfDay())}`}
         action={
           <PageActionButton icon={<LuPlus />} onClick={addShotModal.openModal}>

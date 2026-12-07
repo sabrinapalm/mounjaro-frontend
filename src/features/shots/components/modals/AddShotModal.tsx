@@ -8,6 +8,7 @@ import { Textarea } from '../../../../shared/components/ui/textarea';
 import './AddShotModal.css';
 import { Button } from '../../../../shared/components/Button';
 import { DateField } from '../../../../shared/components/DateField';
+import { EntryDialog } from '../../../../shared/components/modals/EntryDialog';
 import { TimeField } from '../../../../shared/components/TimeField';
 import type { CreateShotInput, InjectionSite, ShotSideEffect } from '../../../../shared/types';
 import {
@@ -137,173 +138,152 @@ export const AddShotModal = ({
   }
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: cba
-    <div className='add-shot-modal-backdrop' role='presentation' onMouseDown={handleClose}>
-      <section
-        className='add-shot-modal'
-        role='dialog'
-        aria-modal='true'
-        aria-labelledby='add-shot-modal-title'
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <button
-          type='button'
-          className='entry-dialog__close add-shot-modal__close'
-          aria-label='Close add shot modal'
-          onClick={handleClose}
-          disabled={isSubmitting}
-        >
-          ×
-        </button>
+    <EntryDialog
+      open={open}
+      title='Add shot'
+      description='Log a new injection to keep your progress on track'
+      icon={<PiSyringeBold size={32} />}
+      closeLabel='Close add shot modal'
+      isSubmitting={isSubmitting}
+      backdropClassName='add-shot-modal-backdrop'
+      dialogClassName='add-shot-modal'
+      headerClassName='add-shot-modal__header'
+      iconClassName='add-shot-modal__icon'
+      titleClassName='add-shot-modal__title'
+      descriptionClassName='add-shot-modal__description'
+      onClose={handleClose}
+    >
+      <form className='entry-dialog__form add-shot-modal__form' onSubmit={handleSubmit}>
+        <div className='entry-dialog__row add-shot-modal__row'>
+          <DateField
+            id='shot-date'
+            label='Date'
+            value={date}
+            onChange={setDate}
+            disabled={isSubmitting}
+          />
 
-        <header className='entry-dialog__header add-shot-modal__header'>
-          <div className='add-shot-modal__icon'>
-            <PiSyringeBold size={32} />
-          </div>
+          <TimeField
+            id='shot-time'
+            label='Time'
+            value={time}
+            onChange={setTime}
+            disabled={isSubmitting}
+          />
+        </div>
 
-          <h2 id='add-shot-modal-title' className='entry-dialog__title add-shot-modal__title'>
-            Add shot
-          </h2>
+        <div className='entry-dialog__row add-shot-modal__row'>
+          <Label className='entry-dialog__field add-shot-modal__field' htmlFor='shot-dosage'>
+            <span className='entry-dialog__label add-shot-modal__label'>Dose (mg)</span>
 
-          <p className='entry-dialog__description add-shot-modal__description'>
-            Log a new injection to keep your progress on track.
-          </p>
-        </header>
-
-        <form className='entry-dialog__form add-shot-modal__form' onSubmit={handleSubmit}>
-          <div className='entry-dialog__row add-shot-modal__row'>
-            <DateField
-              id='shot-date'
-              label='Date'
-              value={date}
-              onChange={setDate}
-              disabled={isSubmitting}
-            />
-
-            <TimeField
-              id='shot-time'
-              label='Time'
-              value={time}
-              onChange={setTime}
-              disabled={isSubmitting}
-            />
-          </div>
-
-          <div className='entry-dialog__row add-shot-modal__row'>
-            <Label className='entry-dialog__field add-shot-modal__field' htmlFor='shot-dosage'>
-              <span className='entry-dialog__label add-shot-modal__label'>Dose (mg)</span>
-
-              <div className='add-shot-modal__select-with-unit'>
-                <NativeSelect
-                  id='shot-dosage'
-                  className='add-shot-modal__select add-shot-modal__select--with-unit'
-                  value={dosage}
-                  onChange={(event) => setDosage(event.target.value)}
-                  disabled={isSubmitting}
-                  required
-                >
-                  {doseOptions.map((dose) => (
-                    <option key={dose} value={dose}>
-                      {dose}
-                    </option>
-                  ))}
-                </NativeSelect>
-
-                <span className='add-shot-modal__unit'>mg</span>
-              </div>
-            </Label>
-
-            <Label
-              className='entry-dialog__field add-shot-modal__field'
-              htmlFor='shot-injection-site'
-            >
-              <span className='entry-dialog__label add-shot-modal__label'>Injection site</span>
-
+            <div className='add-shot-modal__select-with-unit'>
               <NativeSelect
-                id='shot-injection-site'
-                className='add-shot-modal__select'
-                value={injectionSite}
-                onChange={(event) => setInjectionSite(event.target.value as InjectionSite)}
+                id='shot-dosage'
+                className='add-shot-modal__select add-shot-modal__select--with-unit'
+                value={dosage}
+                onChange={(event) => setDosage(event.target.value)}
                 disabled={isSubmitting}
                 required
               >
-                {injectionSiteOptions.map((site) => (
-                  <option key={site.value} value={site.value}>
-                    {site.label}
+                {doseOptions.map((dose) => (
+                  <option key={dose} value={dose}>
+                    {dose}
                   </option>
                 ))}
               </NativeSelect>
-            </Label>
-          </div>
 
-          <fieldset className='add-shot-modal__fieldset'>
-            <legend className='entry-dialog__label add-shot-modal__label'>
-              How was last week?
-            </legend>
-
-            <p className='add-shot-modal__helper-text'>
-              Select any side effects you noticed since your previous shot.
-            </p>
-
-            <div className='add-shot-modal__chips'>
-              {sideEffectOptions.map((sideEffect) => {
-                const selected = sideEffects.includes(sideEffect.value);
-
-                return (
-                  <button
-                    key={sideEffect.value}
-                    type='button'
-                    className={`add-shot-modal__chip ${
-                      selected ? 'add-shot-modal__chip--selected' : ''
-                    }`}
-                    onClick={() => handleSideEffectChange(sideEffect.value)}
-                    disabled={isSubmitting}
-                    aria-pressed={selected}
-                  >
-                    {sideEffect.label}
-                  </button>
-                );
-              })}
+              <span className='add-shot-modal__unit'>mg</span>
             </div>
-          </fieldset>
-          <Label className='entry-dialog__field add-shot-modal__field' htmlFor='shot-notes'>
-            <span className='entry-dialog__label add-shot-modal__label'>Notes</span>
-
-            <Textarea
-              id='shot-notes'
-              className='add-shot-modal__textarea'
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              disabled={isSubmitting}
-              maxLength={250}
-              rows={3}
-              placeholder='Optional note...'
-            />
-
-            <span className='add-shot-modal__hint'>{notes.length}/250</span>
           </Label>
 
-          {(localError || error) && (
-            <p className='entry-dialog__error add-shot-modal__error'>{localError || error}</p>
-          )}
+          <Label
+            className='entry-dialog__field add-shot-modal__field'
+            htmlFor='shot-injection-site'
+          >
+            <span className='entry-dialog__label add-shot-modal__label'>Injection site</span>
 
-          <footer className='entry-dialog__footer add-shot-modal__footer'>
-            <Button
-              variant='solid'
-              color='primary'
-              icon={<FiCheckCircle size={20} />}
-              type='submit'
+            <NativeSelect
+              id='shot-injection-site'
+              className='add-shot-modal__select'
+              value={injectionSite}
+              onChange={(event) => setInjectionSite(event.target.value as InjectionSite)}
               disabled={isSubmitting}
-              size='lg'
+              required
             >
-              {isSubmitting ? 'Adding...' : 'Add shot'}
-            </Button>
-            <Button onClick={handleClose} disabled={isSubmitting} variant='text' color='muted'>
-              Cancel
-            </Button>
-          </footer>
-        </form>
-      </section>
-    </div>
+              {injectionSiteOptions.map((site) => (
+                <option key={site.value} value={site.value}>
+                  {site.label}
+                </option>
+              ))}
+            </NativeSelect>
+          </Label>
+        </div>
+
+        <fieldset className='add-shot-modal__fieldset'>
+          <legend className='entry-dialog__label add-shot-modal__label'>How was last week?</legend>
+
+          <p className='add-shot-modal__helper-text'>
+            Select any side effects you noticed since your previous shot.
+          </p>
+
+          <div className='add-shot-modal__chips'>
+            {sideEffectOptions.map((sideEffect) => {
+              const selected = sideEffects.includes(sideEffect.value);
+
+              return (
+                <button
+                  key={sideEffect.value}
+                  type='button'
+                  className={`add-shot-modal__chip ${
+                    selected ? 'add-shot-modal__chip--selected' : ''
+                  }`}
+                  onClick={() => handleSideEffectChange(sideEffect.value)}
+                  disabled={isSubmitting}
+                  aria-pressed={selected}
+                >
+                  {sideEffect.label}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+        <Label className='entry-dialog__field add-shot-modal__field' htmlFor='shot-notes'>
+          <span className='entry-dialog__label add-shot-modal__label'>Notes</span>
+
+          <Textarea
+            id='shot-notes'
+            className='add-shot-modal__textarea'
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            disabled={isSubmitting}
+            maxLength={250}
+            rows={3}
+            placeholder='Optional note...'
+          />
+
+          <span className='add-shot-modal__hint'>{notes.length}/250</span>
+        </Label>
+
+        {(localError || error) && (
+          <p className='entry-dialog__error add-shot-modal__error'>{localError || error}</p>
+        )}
+
+        <footer className='entry-dialog__footer add-shot-modal__footer'>
+          <Button
+            variant='solid'
+            color='primary'
+            icon={<FiCheckCircle size={20} />}
+            type='submit'
+            disabled={isSubmitting}
+            size='lg'
+          >
+            {isSubmitting ? 'Adding...' : 'Add shot'}
+          </Button>
+          <Button onClick={handleClose} disabled={isSubmitting} variant='text' color='muted'>
+            Cancel
+          </Button>
+        </footer>
+      </form>
+    </EntryDialog>
   );
 };

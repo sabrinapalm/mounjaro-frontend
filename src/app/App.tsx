@@ -41,7 +41,7 @@ export const App = () => {
     null
   );
 
-  const { theme, toggleTheme } = useTheme();
+  const { theme, colorTheme, toggleTheme } = useTheme();
 
   const profileQuery = useProfile(authenticated);
   const updateProfileMutation = useUpdateProfile();
@@ -178,6 +178,7 @@ export const App = () => {
           onProfileUpdated={handleProfileUpdated}
           onSignOut={handleSignOut}
           theme={theme}
+          colorTheme={colorTheme}
           onToggleTheme={toggleTheme}
         />
       </ProfileProvider>
@@ -204,7 +205,7 @@ export const App = () => {
         renderAuthenticatedContent()
       ) : (
         <>
-          <Header theme={theme} onToggleTheme={toggleTheme} />
+          <Header theme={theme} colorTheme={colorTheme} onToggleTheme={toggleTheme} />
           {renderUnauthenticatedContent()}
         </>
       )}

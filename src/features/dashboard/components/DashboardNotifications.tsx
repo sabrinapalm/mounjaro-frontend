@@ -138,8 +138,8 @@ export const DashboardNotifications = ({
             {notifications.length === 0 ? (
               <div className='dashboard-notifications__empty'>
                 <LuCheck size={22} />
-                <p>No notifications right now.</p>
-                <span>You’re all caught up.</span>
+                <p>No notifications right now</p>
+                <span>You’re all caught up</span>
               </div>
             ) : (
               <ul className='dashboard-notifications__list'>

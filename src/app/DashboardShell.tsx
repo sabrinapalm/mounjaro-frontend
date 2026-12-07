@@ -25,6 +25,7 @@ import type { CreateShotInput, CreateWeightInput, UserProfile } from '../shared/
 import { getQueryErrorMessage } from '../shared/utils/queryErrorMessage';
 import './DashboardShell.css';
 import { DashboardErrorNotice } from '../shared/components/DashboardErrorNotice';
+import type { ColorTheme } from '../shared/hooks/useTheme';
 import { Sidebar, type SidebarSection } from './navigation/Sidebar';
 
 type DashboardProps = {
@@ -32,6 +33,7 @@ type DashboardProps = {
   onProfileUpdated: (profile: UserProfile) => void;
   onSignOut: () => void;
   theme: 'light' | 'dark';
+  colorTheme: ColorTheme;
   onToggleTheme: () => void;
 };
 
@@ -52,6 +54,7 @@ export const Dashboard = ({
   onProfileUpdated,
   onSignOut,
   theme,
+  colorTheme,
   onToggleTheme,
 }: DashboardProps) => {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -60,7 +63,14 @@ export const Dashboard = ({
   const [dashboardError, setDashboardError] = useState<string | null>(null);
 
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
-  const compactLogo = theme === 'dark' ? '/tracksy_mark_dark_mode.svg' : '/tracksy_mark.svg';
+  const compactLogo =
+    colorTheme === 'midnight'
+      ? theme === 'dark'
+        ? '/tracksy_mark_midnight_dark.svg'
+        : '/tracksy_mark_midnight.svg'
+      : theme === 'dark'
+        ? '/tracksy_mark_dark_mode.svg'
+        : '/tracksy_mark.svg';
 
   const shotsQuery = useShots(true);
   const weightsQuery = useWeights(true);
@@ -268,6 +278,7 @@ export const Dashboard = ({
         activeSection={activeSection}
         isMobileOpen={isMobileSidebarOpen}
         theme={theme}
+        colorTheme={colorTheme}
         onMobileClose={() => setIsMobileSidebarOpen(false)}
         onNavigate={handleNavigate}
       />

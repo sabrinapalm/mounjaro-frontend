@@ -1,11 +1,12 @@
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
-import { FiMail, FiSave, FiSettings, FiTarget, FiUser } from 'react-icons/fi';
+import { FiMail, FiMoon, FiSave, FiSettings, FiSun, FiTarget, FiUser } from 'react-icons/fi';
 import { cognitoAuth } from '../../shared/auth/cognitoAuth';
 import { Card } from '../../shared/components/ui/card';
 import { Input } from '../../shared/components/ui/input';
 import { Label } from '../../shared/components/ui/label';
 import { NativeSelect } from '../../shared/components/ui/nativeSelect';
+import { useTheme } from '../../shared/hooks/useTheme';
 import { useUnitSettings } from '../../shared/hooks/useUnitSettings';
 import type { ProfileFormValues, UnitSystem, UserProfile } from '../../shared/types';
 import { useUpdateProfile } from './hooks/useProfileQuery';
@@ -36,6 +37,7 @@ const parseOptionalNumber = (value: string): number | null => {
 export const ProfileSettingsPage = ({ profile, onProfileUpdated }: ProfileSettingsPageProps) => {
   const { updateProfile } = useProfile();
   const updateProfileMutation = useUpdateProfile();
+  const { theme, colorTheme, setMode, setPalette } = useTheme();
 
   const initialUnitSystem = profile.unitSystem ?? 'metric';
   const [unitSystem, setUnitSystem] = useState<UnitSystem>(initialUnitSystem);
@@ -144,7 +146,7 @@ export const ProfileSettingsPage = ({ profile, onProfileUpdated }: ProfileSettin
     <section className='dashboard-page profile-settings-page'>
       <PageHeader
         title='Your profile'
-        description='Manage your personal details, account information and progress targets.'
+        description='Manage your personal details, account information and progress targets'
       />
       <form className='profile-settings-page__grid' onSubmit={handleSubmit}>
         <Card asChild appearance='custom'>
@@ -243,7 +245,7 @@ export const ProfileSettingsPage = ({ profile, onProfileUpdated }: ProfileSettin
 
               <div>
                 <h2>Weight goals</h2>
-                <p>These values power your progress and milestones.</p>
+                <p>These values power your progress and milestones</p>
               </div>
             </header>
 
@@ -306,6 +308,92 @@ export const ProfileSettingsPage = ({ profile, onProfileUpdated }: ProfileSettin
         <Card asChild appearance='custom'>
           <section className='profile-settings-card'>
             <header className='profile-settings-card__header'>
+              <div className='profile-settings-card__icon' aria-hidden='true'>
+                <FiSettings size={22} />
+              </div>
+
+              <div>
+                <h2>Appearance</h2>
+                <p>Choose a palette and display mode</p>
+              </div>
+            </header>
+
+            <div className='profile-settings-card__content profile-settings-theme'>
+              <fieldset className='profile-settings-theme__group'>
+                <legend className='profile-settings-field__label'>Color theme</legend>
+                <div className='profile-settings-theme__palettes'>
+                  <button
+                    type='button'
+                    className={[
+                      'profile-settings-theme__palette',
+                      colorTheme === 'evergreen' ? 'is-active' : '',
+                    ].join(' ')}
+                    onClick={() => setPalette('evergreen')}
+                    aria-pressed={colorTheme === 'evergreen'}
+                  >
+                    <span className='profile-settings-theme__swatches' aria-hidden='true'>
+                      <span style={{ background: '#287a5e' }} />
+                      <span style={{ background: '#f2f2f7' }} />
+                      <span style={{ background: '#267c70' }} />
+                    </span>
+                    <span>
+                      <strong>Evergreen</strong>
+                      <small>Soft, natural and calm</small>
+                    </span>
+                  </button>
+
+                  <button
+                    type='button'
+                    className={[
+                      'profile-settings-theme__palette',
+                      colorTheme === 'midnight' ? 'is-active' : '',
+                    ].join(' ')}
+                    onClick={() => setPalette('midnight')}
+                    aria-pressed={colorTheme === 'midnight'}
+                  >
+                    <span className='profile-settings-theme__swatches' aria-hidden='true'>
+                      <span style={{ background: '#1c1c1e' }} />
+                      <span style={{ background: '#5755d9' }} />
+                      <span style={{ background: '#279c91' }} />
+                    </span>
+                    <span>
+                      <strong>Midnight</strong>
+                      <small>Navy, modern and energetic</small>
+                    </span>
+                  </button>
+                </div>
+              </fieldset>
+
+              <fieldset className='profile-settings-theme__group'>
+                <legend className='profile-settings-field__label'>Display mode</legend>
+                <div className='profile-settings-theme__mode'>
+                  <button
+                    type='button'
+                    className={theme === 'light' ? 'is-active' : ''}
+                    onClick={() => setMode('light')}
+                    aria-pressed={theme === 'light'}
+                  >
+                    <FiSun size={18} />
+                    Light
+                  </button>
+                  <button
+                    type='button'
+                    className={theme === 'dark' ? 'is-active' : ''}
+                    onClick={() => setMode('dark')}
+                    aria-pressed={theme === 'dark'}
+                  >
+                    <FiMoon size={18} />
+                    Dark
+                  </button>
+                </div>
+              </fieldset>
+            </div>
+          </section>
+        </Card>
+
+        <Card asChild appearance='custom'>
+          <section className='profile-settings-card'>
+            <header className='profile-settings-card__header'>
               <div
                 className='profile-settings-card__icon profile-settings-card__icon--account'
                 aria-hidden='true'
@@ -315,7 +403,7 @@ export const ProfileSettingsPage = ({ profile, onProfileUpdated }: ProfileSettin
 
               <div>
                 <h2>Account</h2>
-                <p>Your login details are managed separately from your profile.</p>
+                <p>Your login details are managed separately from your profile</p>
               </div>
             </header>
 
@@ -351,7 +439,7 @@ export const ProfileSettingsPage = ({ profile, onProfileUpdated }: ProfileSettin
         <footer className='profile-settings-page__actions'>
           <Button
             size='lg'
-            color='secondary'
+            color='primary'
             variant='solid'
             type='submit'
             disabled={isSaving}

@@ -12,6 +12,25 @@
     transform 0.2s ease;
 }
 
+.entry-dialog-backdrop {
+  @apply fixed inset-0 z-[1300] grid place-items-center p-[24px] overflow-hidden;
+  background: var(--color-modal-backdrop);
+  backdrop-filter: blur(14px);
+}
+
+.entry-dialog {
+  @apply relative;
+  box-shadow: var(--shadow-lg);
+  -webkit-overflow-scrolling: touch;
+}
+
+.entry-dialog__icon {
+  @apply grid place-items-center w-[74px] h-[74px] rounded-[var(--radius-pill)];
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  @apply text-primary;
+  box-shadow: 0 0 36px color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
 .entry-dialog__close:hover:not(:disabled) {
   background: var(--color-surface-soft);
   @apply text-foreground;

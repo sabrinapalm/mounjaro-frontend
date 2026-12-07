@@ -2,6 +2,7 @@ import { LuCircleHelp, LuHouse, LuScale, LuSyringe, LuTrophy, LuUserRound } from
 import TracksyLogoWhite from '/tracksy_logo.svg';
 import TracksyLogoDark from '/tracksy_logo_dark_mode.svg';
 import './Sidebar.css';
+import type { ColorTheme } from '../../shared/hooks/useTheme';
 
 export type SidebarSection = 'dashboard' | 'shots' | 'weight' | 'milestones' | 'profile';
 
@@ -11,6 +12,7 @@ type SidebarProps = {
   onMobileClose?: () => void;
   onNavigate?: (section: SidebarSection) => void;
   theme?: 'light' | 'dark';
+  colorTheme?: ColorTheme;
 };
 
 const navItems: Array<{
@@ -51,12 +53,20 @@ export const Sidebar = ({
   onMobileClose,
   onNavigate,
   theme,
+  colorTheme = 'evergreen',
 }: SidebarProps) => {
   const handleNavigate = (section: SidebarSection) => {
     onNavigate?.(section);
   };
 
-  const logoSrc = theme === 'dark' ? TracksyLogoDark : TracksyLogoWhite;
+  const logoSrc =
+    colorTheme === 'midnight'
+      ? theme === 'dark'
+        ? '/tracksy_logo_midnight_dark.svg'
+        : '/tracksy_logo_midnight.svg'
+      : theme === 'dark'
+        ? TracksyLogoDark
+        : TracksyLogoWhite;
 
   return (
     <>

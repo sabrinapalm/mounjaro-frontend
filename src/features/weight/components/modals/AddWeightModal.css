@@ -23,9 +23,9 @@
 }
 .add-weight-modal__icon {
   @apply grid place-items-center w-[74px] h-[74px] rounded-[var(--radius-pill)];
-  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
-  color: var(--color-accent);
-  box-shadow: 0 0 36px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  color: var(--color-primary);
+  box-shadow: 0 0 36px color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 
 .add-weight-modal__input {

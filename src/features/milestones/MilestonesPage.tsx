@@ -13,7 +13,7 @@ export const MilestonesPage = ({ weights, shots, profile }: MilestonesPageProps)
     <section className='dashboard-page milestones-page'>
       <PageHeader
         title='Your milestones'
-        description='Track your achievements and see what progress milestones are coming next.'
+        description='Track your achievements and see what progress milestones are coming next'
       />
       <Milestones
         weights={weights}

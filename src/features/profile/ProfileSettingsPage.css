@@ -6,13 +6,9 @@
 
 .profile-settings-card {
   @apply overflow-hidden rounded-[var(--radius-lg)];
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-primary-soft) 64%, transparent),
-      transparent 45%
-    ),
-    var(--color-surface);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
 }
 
 .profile-settings-card__header {
@@ -28,8 +24,8 @@
 }
 
 .profile-settings-card__icon--target {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-dark);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .profile-settings-card__header h2 {
@@ -43,6 +39,84 @@
 
 .profile-settings-card__content {
   @apply grid gap-[18px] p-[24px];
+}
+
+.profile-settings-theme {
+  @apply grid gap-[20px];
+}
+
+.profile-settings-theme__group {
+  @apply grid gap-[10px] m-0 p-0 border-0;
+}
+
+.profile-settings-theme__palettes,
+.profile-settings-theme__mode {
+  @apply grid gap-[10px];
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.profile-settings-theme__palette,
+.profile-settings-theme__mode button {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  @apply cursor-pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.profile-settings-theme__palette {
+  @apply grid min-w-0 items-center gap-[12px] text-left;
+  grid-template-columns: 58px minmax(0, 1fr);
+  min-height: 74px;
+  padding: 10px;
+  @apply rounded-[14px];
+}
+
+.profile-settings-theme__palette:hover,
+.profile-settings-theme__mode button:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface-soft);
+  transform: translateY(-1px);
+}
+
+.profile-settings-theme__palette.is-active,
+.profile-settings-theme__mode button.is-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.profile-settings-theme__palette strong,
+.profile-settings-theme__palette small {
+  @apply block;
+}
+
+.profile-settings-theme__palette strong {
+  @apply text-[0.86rem];
+}
+
+.profile-settings-theme__palette small {
+  margin-top: 2px;
+  @apply text-muted-foreground text-[0.72rem];
+}
+
+.profile-settings-theme__swatches {
+  @apply grid h-[54px] overflow-hidden rounded-[10px];
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.profile-settings-theme__mode button {
+  @apply inline-flex min-h-[48px] items-center justify-center gap-[8px] rounded-[12px] text-[0.86rem] font-bold;
+}
+
+.profile-settings-theme__palette:focus-visible,
+.profile-settings-theme__mode button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .profile-settings-card__two-column {
@@ -64,8 +138,8 @@
 }
 
 .profile-settings-field__input {
-  @apply min-w-0 rounded-[16px];
-  padding: 13px 14px;
+  @apply min-w-0 min-h-[58px] rounded-[14px];
+  padding: 0 14px;
   transition:
     border-color 0.18s ease,
     box-shadow 0.18s ease,
@@ -129,6 +203,11 @@
 
   .profile-settings-page__actions {
     justify-content: stretch;
+  }
+
+  .profile-settings-theme__palettes,
+  .profile-settings-theme__mode {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -2,15 +2,24 @@ import { LuMoon, LuSun } from 'react-icons/lu';
 import './Header.css';
 import TracksyLogo from '/tracksy_logo.svg';
 import TracksyLogoDark from '/tracksy_logo_dark_mode.svg';
+import type { ColorTheme } from '../hooks/useTheme';
 
 interface HeaderProps {
   theme: 'light' | 'dark';
+  colorTheme: ColorTheme;
   onToggleTheme: () => void;
 }
 
-export const Header = ({ theme, onToggleTheme }: HeaderProps) => {
+export const Header = ({ theme, colorTheme, onToggleTheme }: HeaderProps) => {
   const isDark = theme === 'dark';
-  const logoSrc = isDark ? TracksyLogoDark : TracksyLogo;
+  const logoSrc =
+    colorTheme === 'midnight'
+      ? isDark
+        ? '/tracksy_logo_midnight_dark.svg'
+        : '/tracksy_logo_midnight.svg'
+      : isDark
+        ? TracksyLogoDark
+        : TracksyLogo;
 
   return (
     <header className='header'>

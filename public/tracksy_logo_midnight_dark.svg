@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="56" viewBox="0 0 240 56" role="img" aria-label="Tracksy">
+  <rect x="4" y="6" width="44" height="44" rx="13" fill="#2C2C2E"/>
+  <path d="m13 22 9 9 7-4 11 13" fill="none" stroke="#B7B5FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <circle cx="40" cy="40" r="3" fill="#70D7C5"/>
+  <text x="60" y="39" fill="#F5F5F7" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, sans-serif" font-size="29" font-weight="700" letter-spacing="-1">Tracksy</text>
+</svg>

@@ -22,7 +22,7 @@ export const WeightPage = ({ weights, onWeightAdded, onDeleteWeight }: WeightPag
     <section className='dashboard-page weight-page'>
       <PageHeader
         title='Your weight'
-        description='Track your progress over time.'
+        description='Track your progress over time'
         actionMeta={`Today · ${formatDateLabel(getTodayStartOfDay())}`}
         action={
           <PageActionButton icon={<LuPlus />} onClick={addWeightModal.openModal}>

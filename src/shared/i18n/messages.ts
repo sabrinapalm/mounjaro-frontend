@@ -9,7 +9,7 @@ export const messages = {
   },
   saveProfileError: {
     id: 'profile.save.error',
-    defaultMessage: 'Unable to save profile.',
+    defaultMessage: 'Unable to save profile',
   },
 
   abdomen_left: {

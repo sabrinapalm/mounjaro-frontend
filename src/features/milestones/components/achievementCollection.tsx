@@ -132,7 +132,7 @@ export const AchievementCollection = ({
         <header className='achievement-category__header'>
           <div>
             <h2 id='goal-achievements-title'>Goal achievements</h2>
-            <p>Celebrate the progress toward your goal weight.</p>
+            <p>Celebrate the progress toward your goal weight</p>
           </div>
         </header>
         <ul className='achievement-cards'>
